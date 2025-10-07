@@ -1,0 +1,194 @@
+{
+  "name": "automatedreply",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        -832,
+        -64
+      ],
+      "id": "b4d860aa-63b3-4c3a-a98e-0bd707142c98",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "sgEPFEZQ48EPHUUg",
+          "name": "IMAP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "393d9ed5-3667-48a0-ab94-07a303754808",
+              "name": "sendermail",
+              "value": "={{ $json.metadata['return-path'] }}",
+              "type": "string"
+            },
+            {
+              "id": "5866d9f5-6e06-4ecb-94b6-fdae2e8fe130",
+              "name": "issue",
+              "value": "={{ $json.textPlain }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        -64
+      ],
+      "id": "075fbef6-b980-4213-95e3-ae3357aea7ce",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "function randomTicket(length = 8) {\n  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';\n  let result = '';\n  for (let i = 0; i < length; i++) {\n    result += chars.charAt(Math.floor(Math.random() * chars.length));\n  }\n  return 'TICKET-' + result;\n}\nreturn [{ ticketNumber: randomTicket() }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        -64
+      ],
+      "id": "aa1482a6-3b85-410c-804c-8a291ae129ee",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support assistant. The client issue is: \"{{ $('Edit Fields').item.json.issue }}\". Provide a clear and helpful resolution.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        -64
+      ],
+      "id": "3e983b14-2d5d-49ee-be81-88be824ce62f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "fromEmail": "utkarshrane2005@gmail.com",
+        "toEmail": "=utkarshrane43@gmail.com",
+        "subject": "=Your Support Ticket {{ $('Code in JavaScript').item.json.ticketNumber }}",
+        "emailFormat": "both",
+        "text": "=Hello,\n\nYour ticket number is: {{ $('Code in JavaScript').item.json.ticketNumber }}.\n\nIssue reported:\n{{ $('Edit Fields').item.json.issue }}\nSuggested resolution:\n{{ $json.output }}\nIf this does not solve your problem, please reply with \"Issue not solved\".\n\nThank you!\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "72cb2f05-f135-47a7-b248-7d0e8811b699",
+      "name": "Send email",
+      "webhookId": "a3b52fed-0d03-4457-8bf2-8b99f8d48d20",
+      "credentials": {
+        "smtp": {
+          "id": "0TqbpwKsTMNWQulK",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        144
+      ],
+      "id": "5dfb84ff-a04f-4844-9d55-21497977bcdd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "HxuW1HyMLsh4ZR60",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "890744c2-0e44-44d7-90e7-9f1136e661f9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd851062bd9c6d5758b409f811294e97ad6fd8ab398ba93b4fc32a9bb994ff5c"
+  },
+  "id": "q78pZuOZQ4WieH2L",
+  "tags": []
+}
